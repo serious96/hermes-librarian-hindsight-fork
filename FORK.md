@@ -35,7 +35,7 @@ PostgreSQL — see "Why root" there.)
 | Profiles | Mirror all 6: `default, coder, melati, penaskrip, videografer, librarian` | Minimal: `default` + `librarian` first, create the rest later (identical procedure per profile) |
 | Banks | **Empty.** Create banks + missions only, fact_count = 0 | Seeding old knowledge is a restore, not a fork — do not import facts |
 | Bank IDs | Keep `hermes-<profile>` + `hermes-shared` verbatim | Renaming (e.g. `fork-<profile>`) is safe only if you also rename in every `config.json`, the cron prompt, and delegation docs — default: **keep verbatim** so every repo artifact applies without edits |
-| Identity | New SOUL/personas adapted from `personas/`; new secrets generated on-host | Never copy `.env` values or dashboard hashes from the source host |
+| Identity | Write each new profile's `SOUL.md` from the soul cores in `soul/` (orchestrator + librarian required; specialists per §0 scope); new secrets generated on-host | Never copy `.env` values or dashboard hashes from the source host; SOUL cores are principles, not copied persona text |
 | Channels | Fork starts channel-less (no Telegram bots) | Add tokens only when that profile should have a direct chat surface; never copy a live bot token to two hosts |
 
 ## 1. Target topology (what "done" looks like)
@@ -90,14 +90,14 @@ Hard invariants carried over from the live setup (do not "improve" silently):
 ~/.hermes/                              # $HERMES_HOME (default profile lives here)
 ├── config.yaml                         # plugins: hindsight + advanced-delegation; memory.provider: hindsight
 ├── .env                                # NEW secrets generated on this host (mode 600)
-├── SOUL.md                             # default orchestrator persona (adapted from personas/default.SOUL.md)
+├── SOUL.md                             # default orchestrator SOUL — write from soul/README.md (orchestrator core)
 ├── memories/
 │   ├── MEMORY.md                       # starts EMPTY (≤2200 chars) [FORK-DELTA: do not copy builtins/]
 │   └── USER.md                         # starts EMPTY/absent (≤1375 chars) [FORK-DELTA]
 ├── hindsight/config.json               # own bank hermes-default; recall hermes-shared
 ├── profiles/
 │   ├── librarian/
-│   │   ├── SOUL.md                     # curator persona (adapted from personas/librarian.SOUL.md)
+│   │   ├── SOUL.md                     # librarian SOUL — write from soul/README.md (librarian core)
 │   │   ├── config.yaml                 # delegation.profile_routes → coder/melati/librarian
 │   │   ├── hindsight/config.json       # write hermes-librarian; recall ALL active banks
 │   │   ├── skills/autonomous-ai-agents/librarian-protocols/   # REQUIRED — see §5
@@ -178,7 +178,7 @@ Copy `hindsight/uvx-wrapper` → `/usr/local/bin/uvx`, `chmod +x`.
 A symlink fails (`uv` parses its own path); the wrapper runs
 `uv tool run`. [FORK-DELTA: none — identical.]
 
-### Step D — Profiles, personas, config (adapted from sibling RESTORE §4)
+### Step D — Profiles, SOULs, config (adapted from sibling RESTORE §4)
 
 ```bash
 for p in coder melati librarian penaskrip videografer; do
@@ -194,12 +194,29 @@ done
   ("Profile descriptions" table), or set later with
   `hermes profile describe <name> --text "<text>"`.
 
-Personas — copy as **templates**, then adapt to the new host's reality
-(model names, provider names, any host-specific paths):
+SOULs — **write them from the cores in `soul/README.md`**, do not copy any
+source-host persona. A fork may run different models, providers, channels,
+or specialist names; a copied `SOUL.md` would freeze the old host's
+assumptions into the new one. What travels is the *soul core* — identity,
+authority boundaries, and non-negotiable operating principles — stated in
+the new host's own words and wired to its actual roster/models/tools:
+
+- `default` → orchestrator core (accountable owner; routing honesty;
+  verify-don't-assume; knowledge-governance handoff rules).
+- `librarian` → librarian core (curator/guardian; quality gate; classify +
+  provenance; supersede-don't-delete; the scheduled-review exception).
+- `coder` / `melati` / workers → specialist pattern (fill in only for
+  profiles you actually create; omit the rest).
+
+Keep each `SOUL.md` short — identity + boundaries + core rules + a pointer
+to the profile's skill(s) for procedure. Procedure belongs in skills (§5),
+not in SOUL. Then lock permissions and verify each profile answers in its
+own voice from a fresh session (SOUL assembles at session start):
 
 ```bash
-cp personas/<p>.SOUL.md ~/.hermes/profiles/<p>/SOUL.md     # default: ~/.hermes/SOUL.md
 chmod 600 ~/.hermes/profiles/*/SOUL.md ~/.hermes/SOUL.md
+hermes -p librarian chat -Q -q "In two lines: your identity and mission. Do not use tools."
+#   → librarian core voice (curator/guardian), not the orchestrator voice
 ```
 
 [FORK-DELTA] **Built-in memory starts empty.** Do **not** copy
@@ -407,7 +424,7 @@ done
 curl -s http://127.0.0.1:9177/health                       # 200, database connected
 curl -s http://127.0.0.1:9177/v1/default/banks             # ALL fact_counts = 0  ← fork proof
 hermes -p librarian chat -Q -q "In two lines: your identity and mission. Do not use tools."
-#   → must quote the LIBRARIAN persona, not the default voice
+#   → must state the LIBRARIAN core (curator/guardian), not the default voice
 grep 'Hindsight initialized' ~/.hermes/profiles/librarian/logs/agent.log   # bank=hermes-librarian
 ```
 
@@ -476,9 +493,11 @@ Annotations / pitfalls specific to skills:
   prompt + librarian SOUL — it does **not** extend to ad-hoc delegated
   curation. Ad-hoc work still needs an approved submission.
 - SOUL.md (identity/boundaries) + skill (procedure) split: SOUL is always
-  loaded; the skill is loaded on demand. Copy both: `personas/<p>.SOUL.md`
-  plus the skill directory. Editing either mid-session changes nothing live
-  until a new session — state that to the user instead of claiming otherwise.
+  loaded; the skill is loaded on demand. Write the SOUL from the matching
+  core in `soul/README.md` and install the skill directory per §5 — do not
+  copy either from a source-host persona file. Editing either mid-session
+  changes nothing live until a new session — state that to the user instead
+  of claiming otherwise.
 - Do not broadcast skills to every profile. Each profile gets what its role
   needs (e.g. creative-production skills belong to melati/workers, not to
   librarian/default). The review job evaluates skill gaps (A–D) and *proposes*;
@@ -492,6 +511,11 @@ Annotations / pitfalls specific to skills:
 - **No built-in memory files.** `builtins/` stays in the repo for restore;
   fork `MEMORY.md`/`USER.md` start empty and are populated by the fork's own
   reviews.
+- **No personas.** No source-host `SOUL.md` text travels. Each new profile's
+  SOUL is written fresh from the cores in `soul/` (Step D) — a fork may run
+  different models/providers/channels/specialists, and copying a persona
+  would freeze the old setup. Workflow + skills + soul cores are the
+  replication contract; persona wording is the new host's own.
 - **No secrets.** No `.env` values, no dashboard hashes, no DB password from
   the source host. New password (Step B), new keys (Step F), fresh dashboard
   hash/secret per profile.
@@ -546,7 +570,7 @@ kept verbatim per §0). Confirm the reviewer-python path exists and
 `scripts/refresh-backup.sh` re-snapshots the **source** host described in
 `README.md` ("Updating this backup") — run it there after any *source* setup
 change. For the fork host, snapshot its own live state the same way
-(redacted configs + personas + banks.json + this guide's deltas) before
+(redacted configs + soul cores + banks.json + this guide's deltas) before
 pushing, and keep `gitleaks detect --config .gitleaks.toml --no-git -v` clean.
 Never commit `.env` values, dumps are git-ignored by design (`.gitignore`:
 `*.env`, `*.pgdump`).

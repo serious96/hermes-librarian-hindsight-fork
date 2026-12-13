@@ -33,7 +33,7 @@ repo — nothing to download, nothing to restore.
 | `FORK.md` | The fork guide: step-by-step new-host build with empty banks, annotated `[FORK-DELTA]`s vs restore, skills, workflow, verification gates |
 | `SECRETS-CHECKLIST.md` | Every secret this setup needs, where it lives, how to re-supply it — **no values** |
 | `profiles/<p>.config.yaml` | Redacted `config.yaml` snapshots for all 6 profiles (shape/keys/models/delegation) |
-| `personas/<p>.SOUL.md` | `SOUL.md` templates for all 6 profiles (adapt to the new host, don't treat as final) |
+| `soul/README.md` | Soul cores — the identity/boundary/principle cores each new profile's `SOUL.md` must be written from (orchestrator + librarian required; specialists as pattern). **No literal personas**: a fork may run a different setup |
 | `builtins/<p>.MEMORY.md`, `<p>.USER.md` | Reference only: the source host's built-in files. **A fork starts empty — do not copy these in** (see FORK.md §6) |
 | `hindsight/configs/<bank>.config.json` | Per-profile `$HERMES_HOME/hindsight/config.json` (plugin client config) |
 | `hindsight/banks.json` | Source-host `GET /v1/default/banks` snapshot (bank IDs, fact counts, missions) — use the **missions**, not the counts |
@@ -88,7 +88,7 @@ create them.
 
 ## Updating this fork kit
 
-After changing the fork template (personas, skills, configs, prompt):
+After changing the fork template (soul cores, skills, configs, prompt):
 
 ```bash
 gitleaks detect --config .gitleaks.toml --no-git -v   # must be clean
@@ -100,14 +100,16 @@ too (a fork that suddenly needs a dump is no longer a fork kit).
 
 ## Caveats
 
-- Config/persona snapshots are **templates, not bootable configs**: redacted
-  values must be replaced per `SECRETS-CHECKLIST.md`, personas adapted to the
-  new host, and models/providers may legitimately differ — what must match is
-  the *structure* (plugins, memory provider, delegation backend, bank topology).
+- Config snapshots are **templates, not bootable configs**: redacted
+  values must be replaced per `SECRETS-CHECKLIST.md`, and models/providers
+  may legitimately differ — what must match is the *structure* (plugins,
+  memory provider, delegation backend, bank topology). Each profile's
+  `SOUL.md` is written fresh from the cores in `soul/` (Step D of FORK.md),
+  never copied as a persona.
 - `coder` intentionally has **no** advanced-delegation plugin while its
   `config.yaml` still carries `delegation.backend: default`. Don't "fix".
 - The review cron prompt lives in **two** places that must stay in sync:
   `~/.hermes/memory-review/prompt.txt` and the job's stored snapshot
   (`hermes -p librarian cron edit <id> --prompt ...`).
-- Persona files are identity, not project rules; if you change a SOUL, also
+- SOUL files are identity cores, not project rules; if you change a SOUL, also
   check that profile's cron prompts for a stale report template.
