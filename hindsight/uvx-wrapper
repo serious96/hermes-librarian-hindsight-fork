@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /root/.hermes/tools/uv-0.13.5-linux-x64/uv tool run "$@"

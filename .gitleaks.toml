@@ -1,0 +1,34 @@
+title = "Hermes librarian+hindsight backup"
+
+[extend]
+# Built-in rules catch ghp_/github_pat_/sk-/PEM keys and high-entropy strings.
+# Plus: owner-specific secret shapes that must never land in this repo.
+[[rules]]
+id = "env-secret-value"
+description = "A .env-style KEY=value line carrying a real-looking secret"
+regex = '''(?i)^\s*[A-Z0-9_]*(?:API_KEY|TOKEN|SECRET|PASSWORD|PAT)\s*=\s*["']?[^\s"']{16,}'''
+secretGroup = 0
+
+[[rules]]
+id = "postgres-url-password"
+description = "PostgreSQL (or any) URL with an embedded password"
+regex = '''[a-z][a-z0-9+.-]*://[^/\s:@]+:[^/\s:@]+@'''
+secretGroup = 0
+
+[[rules]]
+id = "telegram-bot-token"
+description = "Telegram bot token shape (bot id : 35-char secret)"
+regex = '''\b\d{8,12}:[A-Za-z0-9_-]{35}\b'''
+secretGroup = 0
+
+[allowlist]
+paths = [
+  '''\.gitleaks\.toml$''',
+  '''SECRETS-CHECKLIST\.md$''',
+  '''RESTORE\.md$''',
+  '''README\.md$''',
+]
+regexes = [
+  '''<redacted[^>]*>''',
+  '''example|placeholder|changeme|your[-_][a-z_]*''',
+]

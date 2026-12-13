@@ -1,0 +1,10 @@
+[Unit]
+Description=Hermes nightly backup (pg_dump + state)
+After=network-online.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/hermes-ops/hermes-backup.sh
+Nice=10
+IOSchedulingClass=3

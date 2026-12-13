@@ -1,0 +1,4 @@
+#!/bin/sh
+# Curated memory review: always read the DEFAULT profile (owner of the
+# reviewed sessions), whichever profile the cron job runs under.
+exec /root/.hermes/hermes-agent/.hermes/bin/hermes -p default "$@"

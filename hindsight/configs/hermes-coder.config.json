@@ -1,0 +1,51 @@
+{
+  "additional_banks": [],
+  "apiKey": "",
+  "api_url": "http://127.0.0.1:9177",
+  "auto_recall": true,
+  "auto_retain": false,
+  "bank_id": "hermes-coder",
+  "banks": {
+    "hermes-coder": {
+      "bankId": "hermes-coder",
+      "budget": "mid",
+      "enabled": true
+    }
+  },
+  "idle_timeout": 300,
+  "llm_base_url": "https://api.commandcode.ai/provider/v1",
+  "llm_model": "deepseek/deepseek-v4.1-flash",
+  "llm_provider": "openai_compatible",
+  "memory_mode": "hybrid",
+  "mirror_builtin_memory": false,
+  "mirror_to_own_bank": false,
+  "mode": "local_external",
+  "observation_scopes": "",
+  "recall_additional_banks": [
+    "hermes-shared"
+  ],
+  "recall_budget": "mid",
+  "recall_cron": false,
+  "recall_indicator": true,
+  "recall_sync": true,
+  "reflect_budget": "",
+  "retain_assistant_prefix": "Assistant",
+  "retain_context": "engineering session between Hermes coder agent and the User",
+  "retain_cron": false,
+  "retain_indicator": true,
+  "retain_source": "",
+  "retain_strategy": "",
+  "retain_tags": "",
+  "retain_user_prefix": "User",
+  "timeout": 120,
+  "recall_max_tokens": 2048,
+  "recall_max_tokens_mode": "split",
+  "recall_min_scores": {
+    "reranker": 0.03
+  },
+  "recall_exclude_tags": [
+    "test:bank-topology",
+    "test:fixture",
+    "status:superseded"
+  ]
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly Hermes backup
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=15m
+Persistent=true
+Unit=hermes-backup.service
+
+[Install]
+WantedBy=timers.target

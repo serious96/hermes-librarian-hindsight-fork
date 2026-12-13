@@ -1,0 +1,6 @@
+[Unit]
+Description=Weekly Hindsight API restart (leak relief)
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl --user restart hindsight-api.service

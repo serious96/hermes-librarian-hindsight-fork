@@ -1,0 +1,14 @@
+# Secrets: never commit real .env files or dumps
+*.env
+!*.env.example
+*.pgdump
+*.toml.bak
+
+# Hermes local state that must never be versioned
+state.db*
+*.lock
+cache/
+
+# Editors / OS
+.DS_Store
+*.swp
